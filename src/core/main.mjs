@@ -59,26 +59,22 @@ function processCss ({ css, comparator }) {
         return;
       }
 
-      if (isNewlineNode) {
-        const pairedNode = node.next() || node.prev();
-        if (pairedNode) {
-          comments.unshift({
-            'comment': node,
-            'pairedNode': pairedNode,
-            'insertPosition': node.next() ? 'Before' : 'After',
-          });
-          node.remove();
+      const nextNode = nextNonComment(node);
+      const prevNode = node.prev();
+      const pairedNode = isNewlineNode ? nextNode || prevNode : prevNode || nextNode;
+      if (pairedNode) {
+        const insertPosition = pairedNode === nextNode ? 'Before' : 'After';
+        const entry = {
+          'comment': node,
+          'pairedNode': pairedNode,
+          'insertPosition': insertPosition,
+        };
+        if (insertPosition === 'Before') {
+          comments.push(entry);
+        } else {
+          comments.unshift(entry);
         }
-      } else {
-        const pairedNode = node.prev() || node.next();
-        if (pairedNode) {
-          comments.push({
-            'comment': node,
-            'pairedNode': pairedNode,
-            'insertPosition': 'After',
-          });
-          node.remove();
-        }
+        node.remove();
       }
       return;
     }
@@ -150,4 +146,12 @@ function compareDifferentType (a, b) {
 
 function removeVendorPrefix (property) {
   return property.replace(/^-\w+-/, '');
+}
+
+function nextNonComment (node) {
+  let current = node.next();
+  while (current && current.type === 'comment') {
+    current = current.next();
+  }
+  return current;
 }

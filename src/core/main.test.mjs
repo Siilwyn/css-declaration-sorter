@@ -139,7 +139,42 @@ const commentOrderTests = [
   {
     message: 'Do not lose reference to paired comment node on one line.',
     fixture: 'body{/*a*/border:0;/*b*/}',
-    expected: 'body{border:0;/*b*//*a*/}',
+    expected: 'body{/*a*/border:0;/*b*/}',
+  },
+  {
+    message: 'Keep leading inline comment before its declaration when sorted.',
+    fixture: '.foo {/* !first */padding-left: 1px;/* !second */margin-left: 1px;\n  z-index: 10;\n}',
+    expected: '.foo {margin-left: 1px;/* !first */padding-left: 1px;/* !second */\n  z-index: 10;\n}',
+  },
+  {
+    message: 'Keep multiple consecutive leading inline comments in order.',
+    fixture: 'a{/*a*//*b*/flex: 0;border: 0;}',
+    expected: 'a{border: 0;/*a*//*b*/flex: 0;}',
+  },
+  {
+    message: 'Keep multiple consecutive trailing inline comments in order.',
+    fixture: 'a{flex: 0;/*a*//*b*/border: 0;}',
+    expected: 'a{border: 0;flex: 0;/*a*//*b*/}',
+  },
+  {
+    message: 'Keep multiple trailing inline comments at end of rule in order.',
+    fixture: 'a{flex: 0;/*a*//*b*/}',
+    expected: 'a{flex: 0;/*a*//*b*/}',
+  },
+  {
+    message: 'Keep comment-only rule intact with multiple comments.',
+    fixture: 'a{/*a*//*b*/}',
+    expected: 'a{/*a*//*b*/}',
+  },
+  {
+    message: 'Keep multiple trailing newline comments at end of rule in order.',
+    fixture: 'a{flex: 0;\n/*1*/\n/*2*/\n/*3*/}',
+    expected: 'a{flex: 0;\n/*1*/\n/*2*/\n/*3*/}',
+  },
+  {
+    message: 'Keep nested leading inline comments before declaration.',
+    fixture: 'a{&:hover{/*a*//*b*/flex: 0;border: 0;}}',
+    expected: 'a{&:hover{border: 0;/*a*//*b*/flex: 0;}}',
   },
 ];
 
